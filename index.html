@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ 마이타입 — 나를 알아가는 심리테스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #09090F;
+  --card: rgba(255,255,255,0.05);
+  --card-border: rgba(255,255,255,0.11);
+  --text: #F0EEFF;
+  --muted: rgba(240,238,255,0.5);
+  --pink: #FF3CAC;
+  --purple: #A855F7;
+  --cyan: #22D3EE;
+  --gold: #FBBF24;
+  --green: #34D399;
+  --grad: linear-gradient(135deg, #FF3CAC, #A855F7, #22D3EE);
+  --r: 20px;
+  --rs: 12px;
+  --fdisplay: 'Gowun Dodum', sans-serif;
+  --fbody: 'Noto Sans KR', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fbody);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ORBS ── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+  animation: float 10s ease-in-out infinite;
+}
+.o1 { width: 500px; height: 500px; background: #FF3CAC; top: -120px; left: -120px; }
+.o2 { width: 380px; height: 380px; background: #A855F7; top: 35%; right: -80px; animation-delay: 3.5s; }
+.o3 { width: 420px; height: 420px; background: #22D3EE; bottom: -100px; left: 20%; animation-delay: 7s; }
+@keyframes float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-24px) scale(1.04); }
+}
+
+/* ── LAYOUT ── */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 0 16px 80px;
+  min-height: 100vh;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── HEADER ── */
+.site-header {
+  text-align: center;
+  padding: 48px 0 8px;
+}
+.site-logo {
+  font-family: var(--fdisplay);
+  font-size: 2.2rem;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+.site-tagline {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+/* ── SECTION LABEL ── */
+.sec-label {
+  font-family: var(--fdisplay);
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 36px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--card-border);
+}
+
+/* ── TEST CARDS ── */
+.tests-grid { display: flex; flex-direction: column; gap: 14px; }
+
+.test-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r);
+  backdrop-filter: blur(24px);
+  padding: 26px 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.test-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tc-grad);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.test-card:hover::before { opacity: 1; }
+.test-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,0.22);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+.test-card:active { transform: translateY(-1px); }
+
+.tc-emoji { font-size: 2.8rem; flex-shrink: 0; position: relative; z-index: 1; }
+.tc-info  { flex: 1; position: relative; z-index: 1; }
+.tc-name  { font-family: var(--fdisplay); font-size: 1.15rem; margin-bottom: 5px; font-weight: 700; }
+.tc-desc  { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+.tc-count { font-size: 0.72rem; color: var(--muted); margin-top: 7px; }
+.tc-arrow { font-size: 1.4rem; flex-shrink: 0; opacity: 0.45; transition: all 0.3s; position: relative; z-index: 1; }
+.test-card:hover .tc-arrow { opacity: 1; transform: translateX(5px); }
+
+/* ── QUESTION SCREEN ── */
+.q-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 0 20px;
+}
+.back-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  color: var(--text);
+}
+.back-btn:hover { background: rgba(255,255,255,0.1); }
+
+.q-test-name { font-size: 0.88rem; color: var(--muted); font-family: var(--fdisplay); }
+
+.prog-wrap {
+  background: rgba(255,255,255,0.07);
+  border-radius: 100px;
+  height: 5px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+.prog-fill {
+  height: 100%;
+  background: var(--grad);
+  border-radius: 100px;
+  transition: width 0.45s cubic-bezier(.4,0,.2,1);
+}
+
+.q-num  { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+.q-text {
+  font-family: var(--fdisplay);
+  font-size: 1.3rem;
+  line-height: 1.65;
+  margin-bottom: 30px;
+  min-height: 72px;
+}
+
+.options { display: flex; flex-direction: column; gap: 11px; }
+
+.opt-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--rs);
+  padding: 17px 18px;
+  color: var(--text);
+  font-family: var(--fbody);
+  font-size: 0.93rem;
+  line-height: 1.5;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  transition: all 0.25s ease;
+}
+.opt-btn:hover {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.28);
+  transform: translateX(5px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+}
+.opt-btn:active { transform: scale(0.98); }
+
+.opt-label {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--grad);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+/* ── LOADING ── */
+.loading-wrap {
+  text-align: center;
+  padding: 120px 20px;
+}
+.load-emoji { font-size: 4rem; display: inline-block; animation: spin 2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-text { font-family: var(--fdisplay); font-size: 1.35rem; margin-top: 22px; }
+.load-sub  { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+
+/* ── RESULT ── */
+.result-badge { text-align: center; padding: 44px 0 18px; }
+.res-emoji {
+  font-size: 5rem;
+  display: block;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 0 32px rgba(255,60,172,0.55));
+  animation: bob 3s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.res-type {
+  font-family: var(--fdisplay);
+  font-size: 2.6rem;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+.res-subtitle { font-size: 1.05rem; color: var(--muted); }
+
+.res-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r);
+  backdrop-filter: blur(24px);
+  padding: 26px 22px;
+}
+
+.res-teaser {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  padding: 18px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--rs);
+  border-left: 3px solid var(--pink);
+  margin-bottom: 18px;
+}
+
+/* Locked preview */
+.locked-wrap { position: relative; border-radius: var(--rs); overflow: hidden; margin-bottom: 8px; }
+.locked-blur {
+  padding: 18px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--rs);
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.locked-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9,9,15,0.55);
+  backdrop-filter: blur(2px);
+}
+.lock-icon { font-size: 2.2rem; }
+
+/* Coupang notice */
+.cpq-notice {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 16px 0 6px;
+}
+.cpq-notice strong { color: var(--pink); }
+
+/* Buttons */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 17px 22px;
+  border-radius: var(--rs);
+  font-family: var(--fbody);
+  font-size: 0.97rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  color: #fff;
+  margin-top: 10px;
+  letter-spacing: -0.01em;
+}
+.btn-coupang {
+  background: linear-gradient(135deg, #FF3CAC, #784BA0);
+  box-shadow: 0 8px 28px rgba(255,60,172,0.38);
+  position: relative;
+  overflow: hidden;
+}
+.btn-coupang::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transition: left 0.55s;
+}
+.btn-coupang:hover::after { left: 100%; }
+.btn-coupang:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(255,60,172,0.5); }
+
+.btn-share {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.btn-share:hover { background: rgba(255,255,255,0.13); }
+
+.btn-home {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.13);
+  color: var(--muted);
+  margin-top: 18px;
+}
+.btn-home:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+
+/* Full result */
+.res-full { display: none; }
+.res-full.on { display: block; }
+
+.traits {
+  display: flex; flex-wrap: wrap;
+  gap: 7px; margin: 16px 0;
+}
+.trait {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 100px;
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.trait.hi {
+  background: rgba(255,60,172,0.14);
+  border-color: rgba(255,60,172,0.3);
+  color: var(--pink);
+}
+
+.res-section {
+  margin-top: 16px;
+  padding: 18px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--rs);
+}
+.res-sec-title {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 9px;
+  font-family: var(--fdisplay);
+}
+.res-sec-body { font-size: 0.93rem; line-height: 1.75; }
+
+/* Animations */
+.fade-in { animation: fadeIn 0.5s ease both; }
+.slide-in { animation: slideIn 0.35s ease both; }
+@keyframes fadeIn  { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideIn { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:translateX(0); } }
+
+/* Footer */
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 64px;
+  padding-top: 18px;
+  border-top: 1px solid var(--card-border);
+  line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+  .q-text   { font-size: 1.1rem; }
+  .res-type { font-size: 2rem; }
+  .res-emoji { font-size: 4rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+
+<div id="app">
+
+  <!-- ════════════════════ HOME ════════════════════ -->
+  <div class="screen active" id="screen-home">
+    <header class="site-header fade-in">
+      <div class="site-logo">✨ 마이타입</div>
+      <p class="site-tagline">나를 더 깊이 알아가는 심리테스트 모음 · 무료</p>
+    </header>
+
+    <div class="sec-label">지금 인기 테스트</div>
+    <div class="tests-grid" id="tests-grid"></div>
+
+    <footer class="footer">
+      <p>✨ 마이타입 | 나를 알아가는 심리테스트</p>
+      <p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </footer>
+  </div>
+
+  <!-- ════════════════════ QUESTION ════════════════════ -->
+  <div class="screen" id="screen-question">
+    <div class="q-header">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <span class="q-test-name" id="q-test-name"></span>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="q-num"  id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- ════════════════════ LOADING ════════════════════ -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-wrap">
+      <span class="load-emoji">🔮</span>
+      <div class="load-text" id="load-text">결과를 분석하는 중...</div>
+      <div class="load-sub">잠시만 기다려 주세요</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ RESULT ════════════════════ -->
+  <div class="screen" id="screen-result">
+    <div class="result-badge fade-in">
+      <span class="res-emoji" id="res-emoji"></span>
+      <div class="res-type"     id="res-type"></div>
+      <div class="res-subtitle" id="res-subtitle"></div>
+    </div>
+
+    <div class="res-card fade-in">
+      <div class="res-teaser" id="res-teaser"></div>
+
+      <div class="locked-wrap" id="locked-wrap">
+        <div class="locked-blur">
+          상세 성격 분석 · 핵심 강점과 약점 · 잘 맞는 유형 · 직업 적성 분석 · 오늘의 맞춤 조언<br><br>
+          당신만을 위한 깊이 있는 분석 결과가 준비되어 있어요. 잠금을 해제하고 전체 결과를 확인해보세요!
+        </div>
+        <div class="locked-over"><span class="lock-icon">🔒</span></div>
+      </div>
+
+      <p class="cpq-notice" id="cpq-notice">
+        <strong>🛍️ 쿠팡으로 이동하고 결과 확인하기</strong><br>
+        아래 버튼을 누르면 쿠팡 파트너스 페이지로 이동한 후 상세 결과가 잠금 해제됩니다.
+      </p>
+
+      <button class="btn btn-coupang" id="cpq-btn" onclick="goToCoupang()">
+        🛍️ 쿠팡으로 이동하고 결과 확인하기
+      </button>
+
+      <div class="res-full" id="res-full"></div>
+
+      <button class="btn btn-share" id="share-btn" style="display:none" onclick="shareResult()">
+        🔗 결과 공유하기
+      </button>
+    </div>
+
+    <button class="btn btn-home" onclick="goHome()">🏠 다른 테스트 해보기</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════
+//  ⚙️  CONFIG — 쿠팡 파트너스 링크를 여기에 입력하세요!
+// ══════════════════════════════════════════════
+const COUPANG_URL = 'https://link.coupang.com/a/d9olho';
+
+// ══════════════════════════════════════════════
+//  📋  TESTS DATA
+// ══════════════════════════════════════════════
+const TESTS = [
+  // ── 1. MBTI ──────────────────────────────────
+  {
+    id: 'mbti',
+    name: 'MBTI 성격유형 테스트',
+    emoji: '🧠',
+    desc: '나는 어떤 성격 유형일까? 16가지 유형 중 나만의 MBTI를 찾아보세요.',
+    grad: 'linear-gradient(135deg, rgba(255,60,172,0.12), rgba(168,85,247,0.12))',
+    questions: [
+      // E/I ×4
+      { text: '주말에 에너지를 가장 잘 충전하는 방법은?',
+        opts: ['친구들과 신나게 만나고 떠들기', '집에서 혼자 조용히 쉬기'] },
+      { text: '처음 만나는 자리에서 나는?',
+        opts: ['먼저 말을 걸며 새로운 인연을 즐긴다', '상대가 먼저 말을 걸어주길 기다린다'] },
+      { text: '파티나 모임 자리에서 내 모습은?',
+        opts: ['여러 사람과 두루두루 어울리며 에너지가 솟는다', '친한 몇 명과만 깊게 대화한다'] },
+      { text: '오랫동안 혼자 있으면?',
+        opts: ['심심하고 답답해서 누군가와 연락하고 싶어진다', '오히려 충전되고 편안하게 느껴진다'] },
+      // N/S ×4
+      { text: '새 프로젝트를 시작할 때 나는?',
+        opts: ['전체적인 가능성과 큰 그림을 먼저 상상한다', '구체적인 방법과 실행 단계부터 파악한다'] },
+      { text: '나와 더 가까운 유형은?',
+        opts: ['상상력이 풍부하고 아이디어가 넘친다', '현실적이고 실용적인 판단을 잘 한다'] },
+      { text: '미래에 대해 생각할 때 나는?',
+        opts: ['다양한 가능성을 상상하며 꿈을 키운다', '현실적으로 실현 가능한 계획을 세운다'] },
+      { text: '대화할 때 나는?',
+        opts: ['비유·은유·개념적인 이야기를 즐긴다', '구체적이고 사실에 근거한 이야기를 선호한다'] },
+      // T/F ×4
+      { text: '친구가 힘든 일을 털어놓을 때 나는?',
+        opts: ['해결책이나 현실적인 조언을 먼저 제시한다', '감정에 공감하며 충분히 들어준다'] },
+      { text: '중요한 결정을 내릴 때 나는?',
+        opts: ['논리와 객관적인 사실에 근거해 판단한다', '나의 가치관과 감정적 영향을 더 중시한다'] },
+      { text: '나에게 더 힘든 말은?',
+        opts: ['"왜 이렇게 차갑고 냉정해?"', '"그건 논리적으로 말이 안 돼"'] },
+      { text: '의견이 다를 때 나는?',
+        opts: ['논리적으로 옳고 그름을 따지며 설득한다', '상대방의 감정과 입장을 먼저 배려한다'] },
+      // J/P ×4
+      { text: '여행을 계획할 때 나는?',
+        opts: ['숙소·일정·맛집을 꼼꼼히 미리 예약한다', '대략적인 목적지만 정하고 즉흥적으로 즐긴다'] },
+      { text: '마감이 있는 일을 할 때 나는?',
+        opts: ['미리미리 끝내고 여유를 즐기는 편이다', '마감 직전 집중력이 폭발해서 끝낸다'] },
+      { text: '내 방/책상은?',
+        opts: ['늘 깔끔하게 정리정돈 되어 있다', '나만 아는 나름의 창의적 카오스 상태다'] },
+      { text: '계획이 갑자기 바뀌었을 때?',
+        opts: ['불편하고 다시 정리하고 싶어진다', '그것도 나름 재미있어! 오히려 신난다'] }
+    ],
+    calculate(answers) {
+      let E=0, N=0, T=0, J=0;
+      for (let i=0;i<4;i++)  if(answers[i]===0) E++;
+      for (let i=4;i<8;i++)  if(answers[i]===0) N++;
+      for (let i=8;i<12;i++) if(answers[i]===0) T++;
+      for (let i=12;i<16;i++) if(answers[i]===0) J++;
+      const type=(E>=2?'E':'I')+(N>=2?'N':'S')+(T>=2?'T':'F')+(J>=2?'J':'P');
+      return MBTI[type];
+    }
+  },
+
+  // ── 2. 에겐 vs 테토 ──────────────────────────
+  {
+    id: 'teto',
+    name: '에겐 vs 테토 테스트',
+    emoji: '⚡',
+    desc: '요즘 MZ세대에서 핫한 새로운 성향 분류! 나는 테토형일까, 에겐형일까?',
+    grad: 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(168,85,247,0.12))',
+    questions: [
+      { text: '친구와 의견이 충돌할 때 나는?',
+        opts: ['내 의견을 강하게·직접적으로 주장한다', '상대의 입장을 먼저 이해하려 한다'] },
+      { text: '새로운 도전 앞에서 나는?',
+        opts: ['일단 해보자! 실패해도 괜찮아', '충분히 준비하고 신중하게 접근한다'] },
+      { text: '그룹 활동에서 나의 역할은?',
+        opts: ['자연스럽게 리드하고 방향을 잡는 편', '팀 분위기를 살피며 조율하는 편'] },
+      { text: '내가 좋아하는 대화 스타일은?',
+        opts: ['핵심만 빠르게, 결론부터 말해줘', '천천히 맥락을 공유하며 깊이 있게'] },
+      { text: '감정 표현 방식은?',
+        opts: ['직접적으로 솔직하게 표현한다', '은근하고 섬세하게 표현한다'] },
+      { text: '스트레스를 받을 때 나는?',
+        opts: ['행동으로 해소한다 (운동·청소·외출 등)', '감정을 정리하는 조용한 시간을 갖는다'] },
+      { text: '계획이 갑자기 바뀌었을 때?',
+        opts: ['빠르게 적응하고 새 방향을 잡는다', '당황스럽고 마음이 불편하다'] },
+      { text: '내가 매력적이라 생각하는 나의 모습은?',
+        opts: ['추진력 있고 자신감 넘치는 모습', '섬세하고 다정한 배려심 있는 모습'] },
+      { text: '관계에서 중요하게 생각하는 것은?',
+        opts: ['서로의 독립성과 자율성 존중', '깊은 유대감과 감정적 교류'] },
+      { text: '나에게 더 끌리는 것은?',
+        opts: ['빠른 결정, 명확한 실행력', '충분한 고민, 세심한 배려'] }
+    ],
+    calculate(answers) {
+      const teto = answers.filter(a=>a===0).length;
+      if (teto >= 8) return TETO.pure_teto;
+      if (teto >= 6) return TETO.teto_mix;
+      if (teto >= 4) return TETO.gegen_mix;
+      return TETO.pure_gegen;
+    }
+  },
+
+  // ── 3. 아우라 컬러 ───────────────────────────
+  {
+    id: 'aura',
+    name: '나만의 컬러 & 아우라 찾기',
+    emoji: '🌈',
+    desc: '내 에너지와 아우라는 어떤 색깔일까? 나만의 퍼스널 컬러를 찾아보세요.',
+    grad: 'linear-gradient(135deg, rgba(251,191,36,0.12), rgba(52,211,153,0.12))',
+    questions: [
+      { text: '주변 사람들이 나에 대해 자주 하는 말은?',
+        opts: ['항상 에너지가 넘쳐', '침착하고 믿음직해', '따뜻하고 배려심이 깊어', '개성 있고 빛나', '신비롭고 독특해'] },
+      { text: '내가 가장 좋아하는 시간대는?',
+        opts: ['활기찬 낮 시간', '조용한 이른 아침', '여유로운 오후', '화려한 저녁', '고요한 밤'] },
+      { text: '내가 선호하는 공간은?',
+        opts: ['활동적이고 자극적인 도심', '정갈하고 질서 있는 공간', '자연과 가까운 편안한 곳', '세련되고 트렌디한 카페', '조용하고 신비로운 분위기'] },
+      { text: '나의 패션 스타일은?',
+        opts: ['과감하고 눈에 띄는 스타일', '깔끔하고 클래식한 스타일', '자연스럽고 편안한 스타일', '트렌디하고 개성 있는 스타일', '독특하고 예술적인 스타일'] },
+      { text: '내가 가장 잘하는 것은?',
+        opts: ['사람들을 이끌고 동기부여하기', '문제를 분석하고 해결하기', '사람들을 돌보고 보살피기', '창의적인 아이디어 내기', '남들이 보지 못하는 것을 보기'] },
+      { text: '힘든 상황에서 나는?',
+        opts: ['정면으로 맞서 싸운다', '차분하게 논리적으로 대처한다', '주변 사람들과 함께 헤쳐나간다', '새로운 방법을 창의적으로 찾는다', '내면의 힘을 찾아 극복한다'] },
+      { text: '내가 끌리는 콘텐츠 장르는?',
+        opts: ['액션·스포츠·예능', '다큐멘터리·역사·미스터리', '드라마·힐링물·로맨스', '뮤지컬·예술영화·패션', '판타지·SF·공포·오컬트'] },
+      { text: '친구들 사이에서 나는?',
+        opts: ['분위기 메이커, 에너자이저', '든든한 조언자, 해결사', '모두의 마음을 챙기는 사람', '트렌드세터, 스타일리스트', '미스터리한 매력의 소유자'] }
+    ],
+    calculate(answers) {
+      const counts = [0,0,0,0,0];
+      answers.forEach(a => counts[a]++);
+      const keys = ['red','blue','green','gold','purple'];
+      return AURA[keys[counts.indexOf(Math.max(...counts))]];
+    }
+  }
+  // ── 새로운 테스트를 여기에 추가하세요! ────────
+];
+
+// ══════════════════════════════════════════════
+//  🧬  MBTI RESULTS (16종)
+// ══════════════════════════════════════════════
+const MBTI = {
+  ISTJ:{ emoji:'🏛️', type:'ISTJ', subtitle:'청렴결백한 논리주의자',
+    teaser:'원칙과 책임을 중시하는 믿음직한 존재! 한번 맡은 일은 반드시 끝까지 해내는 강한 의지를 가졌어요.',
+    traits:['책임감','꼼꼼함','신뢰','인내심','현실적'],
+    full:'사실에 근거해 생각하고 행동하며 의무와 책임을 중요하게 여깁니다. 전통과 질서를 존중하며 어떤 상황에서도 흔들리지 않는 안정감이 최대 강점이에요. 감정보다 논리를 앞세우는 경향이 있지만, 이것이 오히려 주변 사람들에게 깊은 신뢰를 주는 이유입니다.',
+    match:'ESTP, ESFP', career:'회계사, 변호사, 군인, 공무원, 의사' },
+  ISFJ:{ emoji:'🌸', type:'ISFJ', subtitle:'따뜻한 수호자',
+    teaser:'남들을 돕는 것에서 큰 기쁨을 느끼는 따뜻한 수호자! 주변 사람들에게 없어서는 안 될 소중한 존재예요.',
+    traits:['배려심','헌신','성실함','따뜻함','공감'],
+    full:'다른 사람의 감정에 민감하고 그들을 돕는 데서 삶의 보람을 찾습니다. 겸손하고 조용하지만 한번 마음을 정하면 끝까지 헌신하는 타입이에요. 타인의 필요를 미리 파악하고 세심하게 챙기는 능력이 탁월합니다.',
+    match:'ESTP, ESFP', career:'간호사, 사회복지사, 교사, 상담사, 영양사' },
+  INFJ:{ emoji:'🔮', type:'INFJ', subtitle:'선의의 옹호자',
+    teaser:'깊은 통찰력과 강한 신념을 가진 희귀한 유형! 세상을 더 나은 곳으로 만들고 싶은 이상주의자예요.',
+    traits:['통찰력','공감','이상주의','창의성','헌신'],
+    full:'전 세계 인구의 약 1~2%에 불과한 가장 희귀한 유형 중 하나입니다. 강한 직관과 공감 능력을 바탕으로 사람들을 깊이 이해하고, 세상을 더 나은 곳으로 만들려는 사명감을 가집니다. 내면 세계가 풍부하고 진정성 있는 관계를 소중히 여깁니다.',
+    match:'ENFP, ENTP', career:'작가, 심리상담사, 예술가, 사회활동가, 교수' },
+  INTJ:{ emoji:'♟️', type:'INTJ', subtitle:'용의주도한 전략가',
+    teaser:'냉철한 분석력과 뛰어난 전략적 사고를 가진 천재형! 복잡한 문제도 빠르게 꿰뚫어 봅니다.',
+    traits:['전략적 사고','독립적','분석력','완벽주의','결단력'],
+    full:'뛰어난 지적 능력과 전략적 사고로 복잡한 문제도 체계적으로 해결합니다. 독립적이고 자기 확신이 강하며 효율성을 극도로 중시합니다. 장기적 비전을 가지고 행동하는 전형적인 "마스터마인드"형이에요.',
+    match:'ENFP, ENTP', career:'전략 컨설턴트, 과학자, 엔지니어, CEO, 건축가' },
+  ISTP:{ emoji:'🔧', type:'ISTP', subtitle:'만능 재주꾼',
+    teaser:'조용하지만 무엇이든 뚝딱 해내는 실용주의자! 위기 상황에서 빛을 발하는 쿨한 매력을 가졌어요.',
+    traits:['실용적','분석적','독립적','침착함','유연성'],
+    full:'관찰하고 분석하는 것을 즐기며, 손으로 무언가를 만들거나 고치는 것에 능숙합니다. 위기 상황에서 특히 빛나는 침착함과 문제해결 능력을 발휘해요. 감정 표현은 서툴지만 묵묵히 행동으로 보여주는 타입입니다.',
+    match:'ESTJ, ENTJ', career:'엔지니어, 파일럿, 외과의사, 경찰, 스포츠 선수' },
+  ISFP:{ emoji:'🎨', type:'ISFP', subtitle:'호기심 많은 예술가',
+    teaser:'조용하지만 내면에 풍부한 감성을 가진 자유로운 예술가 기질! 아름다움을 보는 눈이 특별해요.',
+    traits:['예술적 감각','감성','자유분방','친절함','적응력'],
+    full:'삶의 아름다움을 느끼고 표현하는 데 특별한 재능을 가집니다. 내향적이지만 매우 따뜻하고 친절하며 현재 순간을 즐기는 능력이 탁월해요. 자신만의 가치관과 감성이 뚜렷하고 강요나 규칙에 얽매이는 것을 싫어하는 자유로운 영혼입니다.',
+    match:'ESTJ, ESFJ', career:'디자이너, 패션 스타일리스트, 음악가, 사진작가, 수의사' },
+  INFP:{ emoji:'🦋', type:'INFP', subtitle:'열정적인 중재자',
+    teaser:'깊은 감수성과 강한 이상을 가진 몽상가! 세상을 좀 더 따뜻하게 만들고 싶은 마음을 가졌어요.',
+    traits:['감수성','이상주의','창의성','공감','개방성'],
+    full:'깊은 감수성과 풍부한 내면 세계를 가지고 있으며 진정성과 의미 있는 삶을 추구합니다. 사람들의 잠재력을 믿고 긍정적인 변화를 이끌어내고자 합니다. 갈등을 싫어하고 조화를 추구하며 창의적인 방식으로 자신을 표현하는 것을 즐깁니다.',
+    match:'ENFJ, ENTJ', career:'작가, 심리상담사, 사회복지사, 번역가, 음악가' },
+  INTP:{ emoji:'💡', type:'INTP', subtitle:'논리적인 사색가',
+    teaser:'끊임없이 세상의 원리를 탐구하는 지적 탐험가! 복잡한 아이디어를 다루는 데 천재적인 능력을 발휘해요.',
+    traits:['논리성','창의적 사고','객관성','독립성','지적 호기심'],
+    full:'세상의 모든 것에 의문을 품고 논리적으로 탐구하는 것을 즐깁니다. 지식에 대한 갈망이 끝이 없으며 복잡한 이론적 개념을 다루는 데 뛰어납니다. 혼자만의 시간을 소중히 여기고 관행에 얽매이지 않는 독창적인 아이디어를 가집니다.',
+    match:'ENTJ, ESTJ', career:'과학자, 철학자, 프로그래머, 수학자, 건축가' },
+  ESTP:{ emoji:'🔥', type:'ESTP', subtitle:'모험을 즐기는 사업가',
+    teaser:'현재를 즐기는 천생 액션파! 어떤 상황에서도 재빠르게 적응하고 주도권을 잡는 에너지가 넘쳐요.',
+    traits:['행동력','대담함','적응력','관찰력','설득력'],
+    full:'이론보다 직접 경험하고 행동하는 것을 선호합니다. 사람들과 어울리는 것을 좋아하고 현재 순간에 충실하며 빠른 상황 판단력과 위기 대응 능력이 탁월해요. 규칙보다 실용성을 중시하고 협상과 설득에 뛰어난 타고난 사업가 기질입니다.',
+    match:'ISFJ, ISTJ', career:'기업가, 영업직, 소방관, 응급의사, 스포츠 선수' },
+  ESFP:{ emoji:'🎭', type:'ESFP', subtitle:'자유로운 영혼의 연예인',
+    teaser:'어디서든 분위기를 밝히는 타고난 엔터테이너! 사람들과 함께할 때 무한한 에너지가 솟아나요.',
+    traits:['활발함','낙천성','즉흥성','친화력','감성'],
+    full:'삶을 즐기고 주변 사람들도 즐겁게 만드는 타고난 엔터테이너입니다. 현재에 집중하고 새로운 경험과 사람들에게 열려 있으며 뛰어난 대인관계 능력으로 어디서든 사랑받습니다. 삶에 대한 순수한 열정이 넘쳐요.',
+    match:'ISFJ, ISTJ', career:'배우, 가수, 이벤트 플래너, 관광 가이드, 요리사' },
+  ENFP:{ emoji:'🌟', type:'ENFP', subtitle:'재기발랄한 활동가',
+    teaser:'무한한 상상력과 열정으로 세상을 새롭게 보는 낙천주의자! 사람들에게 영감을 주는 천생 크리에이터예요.',
+    traits:['창의성','열정','낙관주의','사교성','공감'],
+    full:'열정적이고 창의적이며 새로운 가능성을 발견하는 데 탁월한 능력을 가집니다. 사람들에게 영감을 주고 따뜻하게 격려하는 것을 즐기며 다양한 관심사를 가진 만능 재주꾼이에요. 자유롭게 아이디어를 탐색하는 것을 좋아합니다.',
+    match:'INFJ, INTJ', career:'크리에이터, 마케터, 배우, 작가, 상담사' },
+  ENTP:{ emoji:'⚡', type:'ENTP', subtitle:'뜨거운 논쟁을 즐기는 변론가',
+    teaser:'날카로운 위트와 지적 호기심으로 늘 새로운 아이디어를 탐구하는 혁신가! 토론에서 절대 질 수 없어요.',
+    traits:['창의성','논리력','유머','적응력','혁신'],
+    full:'지적 도전과 논쟁을 즐기며 항상 새로운 관점으로 세상을 바라봅니다. 빠른 사고와 창의적인 문제 해결 능력이 탁월하고 아이디어를 연결하고 가능성을 발견하는 능력이 뛰어나요. 도발적인 질문으로 대화를 이끌지만 악의 없는 진정한 지적 탐험가입니다.',
+    match:'INFJ, INTJ', career:'기업가, 변호사, 컨설턴트, 발명가, 프로듀서' },
+  ESTJ:{ emoji:'👑', type:'ESTJ', subtitle:'엄격한 관리자',
+    teaser:'질서와 규칙으로 목표를 달성하는 타고난 리더! 어떤 조직에서든 든든한 핵심 역할을 맡아요.',
+    traits:['리더십','책임감','결단력','조직력','성실함'],
+    full:'명확한 기준과 질서를 중시하며 목표를 향해 체계적으로 나아갑니다. 결단력이 강하고 팀을 효율적으로 이끄는 능력이 탁월해요. 전통과 규칙을 존중하며 자신과 타인 모두에게 높은 기준을 적용합니다.',
+    match:'ISFP, ISTP', career:'관리자, CEO, 판사, 군 장교, 학교 교장' },
+  ESFJ:{ emoji:'💝', type:'ESFJ', subtitle:'사교적인 외교관',
+    teaser:'따뜻한 마음으로 주변을 하나로 묶는 커뮤니티의 중심! 남을 돕는 것이 진짜 행복인 사람이에요.',
+    traits:['배려심','사교성','따뜻함','헌신','협력'],
+    full:'사람들을 행복하게 만드는 것에서 큰 보람을 느끼며 커뮤니티와 조화를 매우 중시합니다. 타인의 필요를 빠르게 파악하고 도우려는 성향이 강하며 강한 사회적 책임감을 가집니다. 모든 사람이 포함되고 환영받는 환경을 만드는 데 탁월해요.',
+    match:'ISFP, ISTP', career:'교사, 간호사, 사회복지사, HR 담당자, 이벤트 플래너' },
+  ENFJ:{ emoji:'🌍', type:'ENFJ', subtitle:'정의로운 사회운동가',
+    teaser:'카리스마와 공감 능력으로 사람들에게 영감을 주는 천생 리더! 세상을 더 나은 곳으로 만들려 노력해요.',
+    traits:['카리스마','공감','리더십','이타심','영감'],
+    full:'타인의 잠재력을 발견하고 이끌어내는 데 특별한 재능이 있습니다. 강한 공감 능력과 카리스마를 겸비한 자연스러운 리더로 사람들을 하나의 공통 목표를 향해 이끌 수 있어요. 진정으로 세상과 사람을 사랑하며 더 나은 미래를 위해 헌신합니다.',
+    match:'INFP, ISFP', career:'정치인, 교육자, 코치, NGO 활동가, 심리상담사' },
+  ENTJ:{ emoji:'⚔️', type:'ENTJ', subtitle:'대담한 통솔자',
+    teaser:'타고난 리더십과 전략적 사고로 목표를 향해 돌진하는 승부사! 불가능이란 없는 도전의 아이콘이에요.',
+    traits:['리더십','전략','결단력','카리스마','목표지향'],
+    full:'장기적인 비전을 수립하고 이를 실현하기 위해 체계적으로 행동합니다. 어떤 상황에서도 리더 역할을 자연스럽게 맡고 효율성과 성과를 극도로 중시해요. 도전적인 목표를 설정하고 반드시 달성하는 강한 추진력이 있습니다.',
+    match:'INFP, INTP', career:'CEO, 기업가, 변호사, 군 장교, 투자은행가' }
+};
+
+// ══════════════════════════════════════════════
+//  ⚡  TETO/GEGEN RESULTS
+// ══════════════════════════════════════════════
+const TETO = {
+  pure_teto:{ emoji:'🔥', type:'순수 테토형', subtitle:'추진력의 화신',
+    teaser:'강한 의지와 추진력으로 목표를 향해 직진하는 타입! 자신감 넘치고 결단력 있는 매력을 가졌어요.',
+    traits:['추진력','직설적','자신감','리더십','독립적'],
+    full:'테스토스테론형 에너지가 강한 순수 테토형입니다. 목표가 생기면 거침없이 달려나가고 말보다 행동이 앞서는 타입이에요. 감정보다 효율을 중시하며 직접적인 소통을 선호합니다. 리더십이 강하고 어떤 상황에서도 주도권을 자연스럽게 쥐게 되는 카리스마를 가졌어요.',
+    match:'에겐형과 잘 맞아요 — 서로 다른 에너지가 균형을 이룹니다',
+    career:'기업가, 스포츠 선수, 군인, 영업직, 리더 포지션' },
+  teto_mix:{ emoji:'⚡', type:'테토 우세 혼합형', subtitle:'균형 잡힌 추진력',
+    teaser:'추진력과 섬세함을 모두 갖춘 실전형! 강하지만 상황에 따라 유연하게 대응하는 능력이 탁월해요.',
+    traits:['추진력','유연성','판단력','적응력','리더십'],
+    full:'테토형의 추진력을 기반으로 하되 에겐형의 섬세함도 함께 가지고 있는 균형 잡힌 타입입니다. 대부분의 상황에서는 주도적으로 행동하지만 필요할 때는 감수성을 발휘해 공감도 잘 합니다. 가장 현실적이고 실용적인 유형이에요.',
+    match:'다양한 유형과 잘 어울리는 폭넓은 스펙트럼을 가졌어요',
+    career:'관리자, 프로젝트 매니저, 상담사, 컨설턴트' },
+  gegen_mix:{ emoji:'🌙', type:'에겐 우세 혼합형', subtitle:'섬세한 공감형',
+    teaser:'감성과 현실 감각을 동시에 갖춘 따뜻한 리더! 공감하면서도 필요할 때는 단호하게 행동해요.',
+    traits:['공감력','섬세함','균형감','따뜻함','결단력'],
+    full:'에겐형의 풍부한 감수성을 바탕으로 하면서 상황에 따라 테토형의 추진력도 발휘합니다. 사람들의 감정을 세심하게 이해하고 배려하지만 중요한 순간에는 명확한 결정을 내리는 균형 잡힌 매력을 가졌어요.',
+    match:'테토형과의 만남이 서로를 성장시켜요',
+    career:'상담사, 교사, HR, 사회복지사, 중간 관리자' },
+  pure_gegen:{ emoji:'✨', type:'순수 에겐형', subtitle:'섬세함의 달인',
+    teaser:'풍부한 감수성과 깊은 공감 능력을 가진 따뜻한 에겐형! 사람들의 마음을 읽는 능력이 탁월해요.',
+    traits:['공감력','섬세함','배려심','감수성','직관'],
+    full:'에스트로겐형 에너지가 강한 순수 에겐형입니다. 사람들의 감정 변화를 세심하게 캐치하고 상대방이 필요로 하는 것을 미리 파악하는 능력이 탁월해요. 직접적인 표현보다 은근하고 섬세한 방식으로 소통하며 깊고 진정성 있는 관계를 추구합니다.',
+    match:'테토형과 잘 맞아요 — 서로의 부족한 면을 채워줍니다',
+    career:'예술가, 심리상담사, 교사, 의료계, 작가' }
+};
+
+// ══════════════════════════════════════════════
+//  🌈  AURA RESULTS
+// ══════════════════════════════════════════════
+const AURA = {
+  red:{ emoji:'🔴', type:'레드 오라', subtitle:'정열과 에너지의 화신',
+    teaser:'강렬한 생명력과 정열적인 에너지를 발산하는 레드 오라의 소유자! 어딜 가도 존재감이 넘쳐요.',
+    traits:['정열적','에너지 넘침','리더십','행동파','강인함'],
+    full:'레드 오라는 삶에 대한 강한 열정과 무한한 에너지를 상징합니다. 당신은 방 안에 들어서는 순간 공기가 달라지는 타입이에요. 목표를 향해 거침없이 나아가는 추진력과 사람들을 이끄는 자연스러운 리더십이 당신만의 강력한 무기입니다.',
+    match:'그린 오라, 블루 오라와 균형을 이룹니다',
+    tip:'충분한 휴식으로 에너지를 안정적으로 유지하세요' },
+  blue:{ emoji:'🔵', type:'블루 오라', subtitle:'지성과 신뢰의 상징',
+    teaser:'차분하고 신뢰할 수 있는 지적인 에너지를 발산하는 블루 오라! 어떤 상황에서도 침착함을 잃지 않아요.',
+    traits:['지성','신뢰감','침착함','분석력','소통'],
+    full:'블루 오라는 지성, 신뢰, 그리고 명확한 소통을 상징합니다. 당신의 존재는 주변에 안정감을 주고 사람들이 자연스럽게 조언을 구하러 찾아오게 만들어요. 감정보다 이성을 앞세우지만 깊은 내면에는 따뜻한 감수성도 가지고 있습니다.',
+    match:'골드 오라, 퍼플 오라와 잘 어울립니다',
+    tip:'가끔은 감정을 자유롭게 표현하는 연습도 해보세요' },
+  green:{ emoji:'💚', type:'그린 오라', subtitle:'치유와 균형의 에너지',
+    teaser:'자연의 따뜻함처럼 모든 것을 치유하고 조화롭게 만드는 그린 오라! 당신 곁에 있으면 마음이 편안해져요.',
+    traits:['치유력','균형','따뜻함','자연친화','포용력'],
+    full:'그린 오라는 성장, 치유, 그리고 자연의 풍요로움을 상징합니다. 당신은 갈등을 중재하고 상처를 치유하는 천연 힐러예요. 주변 사람들이 당신 곁에 있으면 자연스럽게 마음이 편안해지는 특별한 에너지를 가졌습니다.',
+    match:'레드 오라, 골드 오라와 좋은 균형을 이룹니다',
+    tip:'자신을 돌보는 것도 잊지 마세요 — 타인을 위해 에너지를 모두 쏟지 않도록!' },
+  gold:{ emoji:'🌟', type:'골드 오라', subtitle:'창의성과 카리스마의 빛',
+    teaser:'황금빛 카리스마와 넘치는 창의성으로 주변을 밝히는 골드 오라! 당신이 있는 곳에는 항상 빛이 나요.',
+    traits:['카리스마','창의성','낙관주의','자신감','영감'],
+    full:'골드 오라는 성공, 카리스마, 그리고 무한한 창의성을 상징합니다. 당신은 타고난 엔터테이너이자 영감을 주는 존재예요. 어디서든 자연스럽게 주목받고 사람들에게 긍정적인 영향을 줍니다. 창의적인 아이디어가 샘솟고 당신의 낙천주의는 주변 삶을 더 밝게 만들어요.',
+    match:'퍼플 오라, 그린 오라와 아름다운 조화를 이룹니다',
+    tip:'자신감을 유지하면서도 타인의 의견에 귀 기울이는 균형을 찾아보세요' },
+  purple:{ emoji:'💜', type:'퍼플 오라', subtitle:'신비와 직관의 힘',
+    teaser:'깊은 직관력과 신비로운 에너지로 남들이 보지 못하는 것을 보는 퍼플 오라! 특별한 감수성의 소유자예요.',
+    traits:['직관력','신비로움','창의성','영성','깊이'],
+    full:'퍼플 오라는 직관, 영성, 그리고 깊은 창의성을 상징합니다. 당신은 표면 너머의 것들을 느끼는 남다른 감각을 가지고 있어요. 사람들이 쉽게 파악하지 못하는 신비로운 매력이 있으며 깊이 있는 대화와 철학적 탐구를 즐깁니다.',
+    match:'블루 오라, 골드 오라와 흥미로운 균형을 이룹니다',
+    tip:'당신의 직관을 믿으세요 — 그것이 당신의 가장 강력한 안내자입니다' }
+};
+
+// ══════════════════════════════════════════════
+//  🎛️  STATE
+// ══════════════════════════════════════════════
+let S = { testIdx:null, qIdx:0, answers:[], result:null };
+
+// ══════════════════════════════════════════════
+//  🖥️  SCREEN HELPERS
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════
+//  🏠  HOME
+// ══════════════════════════════════════════════
+function renderHome() {
+  const grid = document.getElementById('tests-grid');
+  grid.innerHTML = TESTS.map((t, i) => `
+    <div class="test-card fade-in" style="animation-delay:${i*0.1}s; --tc-grad:${t.grad}"
+         onclick="startTest(${i})">
+      <div class="tc-emoji">${t.emoji}</div>
+      <div class="tc-info">
+        <div class="tc-name">${t.name}</div>
+        <div class="tc-desc">${t.desc}</div>
+        <div class="tc-count">📋 ${t.questions.length}문항 · 무료</div>
+      </div>
+      <div class="tc-arrow">→</div>
+    </div>
+  `).join('');
+}
+
+function goHome() {
+  S = { testIdx:null, qIdx:0, answers:[], result:null };
+  renderHome();
+  showScreen('home');
+}
+
+// ══════════════════════════════════════════════
+//  ❓  QUESTIONS
+// ══════════════════════════════════════════════
+function startTest(idx) {
+  S.testIdx = idx; S.qIdx = 0; S.answers = [];
+  const t = TESTS[idx];
+  document.getElementById('q-test-name').textContent = t.name;
+  showScreen('question');
+  renderQ();
+}
+
+function renderQ() {
+  const t = TESTS[S.testIdx];
+  const q = t.questions[S.qIdx];
+  const total = t.questions.length;
+
+  document.getElementById('prog-fill').style.width = ((S.qIdx + 1) / total * 100) + '%';
+  document.getElementById('q-num').textContent = `Q${S.qIdx + 1} / ${total}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  document.getElementById('options').innerHTML = q.opts.map((o, i) => `
+    <button class="opt-btn slide-in" style="animation-delay:${i*0.07}s" onclick="answer(${i})">
+      <div class="opt-label">${String.fromCharCode(65+i)}</div>
+      <span>${o}</span>
+    </button>
+  `).join('');
+}
+
+function answer(val) {
+  S.answers.push(val); S.qIdx++;
+  const t = TESTS[S.testIdx];
+  if (S.qIdx >= t.questions.length) { calcResult(); }
+  else { renderQ(); }
+}
+
+// ══════════════════════════════════════════════
+//  🧮  CALCULATE & RESULT
+// ══════════════════════════════════════════════
+function calcResult() {
+  showScreen('loading');
+  const msgs = ['🔮 결과를 분석하는 중...', '✨ 당신의 유형을 찾고 있어요...', '💫 거의 다 왔어요!'];
+  let i = 0;
+  const iv = setInterval(() => {
+    document.getElementById('load-text').textContent = msgs[Math.min(i++, msgs.length-1)];
+  }, 650);
+
+  setTimeout(() => {
+    clearInterval(iv);
+    S.result = TESTS[S.testIdx].calculate(S.answers);
+    renderResult();
+    showScreen('result');
+  }, 2100);
+}
+
+function renderResult() {
+  const r = S.result;
+  document.getElementById('res-emoji').textContent    = r.emoji;
+  document.getElementById('res-type').textContent     = r.type;
+  document.getElementById('res-subtitle').textContent = r.subtitle;
+  document.getElementById('res-teaser').textContent   = r.teaser;
+
+  // Reset UI
+  document.getElementById('locked-wrap').style.display  = 'block';
+  document.getElementById('cpq-notice').style.display   = 'block';
+  document.getElementById('cpq-btn').style.display      = 'flex';
+  document.getElementById('res-full').className         = 'res-full';
+  document.getElementById('res-full').innerHTML         = '';
+  document.getElementById('share-btn').style.display    = 'none';
+}
+
+// ══════════════════════════════════════════════
+//  🛍️  COUPANG
+// ══════════════════════════════════════════════
+function goToCoupang() {
+  window.open(COUPANG_URL, '_blank');
+  setTimeout(unlockResult, 900);
+}
+
+function unlockResult() {
+  const r = S.result;
+  document.getElementById('locked-wrap').style.display = 'none';
+  document.getElementById('cpq-notice').style.display  = 'none';
+  document.getElementById('cpq-btn').style.display     = 'none';
+
+  const traitsHTML = (r.traits || []).map((t, i) =>
+    `<span class="trait${i<2?' hi':''}">${t}</span>`
+  ).join('');
+
+  const matchSec  = r.match  ? `<div class="res-section"><div class="res-sec-title">💞 잘 맞는 유형</div><div class="res-sec-body">${r.match}</div></div>` : '';
+  const careerSec = r.career ? `<div class="res-section"><div class="res-sec-title">💼 어울리는 직업</div><div class="res-sec-body">${r.career}</div></div>` : '';
+  const tipSec    = r.tip    ? `<div class="res-section"><div class="res-sec-title">💡 오늘의 팁</div><div class="res-sec-body">${r.tip}</div></div>` : '';
+
+  const full = document.getElementById('res-full');
+  full.innerHTML = `
+    <div class="traits">${traitsHTML}</div>
+    <div class="res-section">
+      <div class="res-sec-title">📖 상세 분석</div>
+      <div class="res-sec-body">${r.full}</div>
+    </div>
+    ${matchSec}${careerSec}${tipSec}
+  `;
+  full.classList.add('on');
+  document.getElementById('share-btn').style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════
+//  🔗  SHARE
+// ══════════════════════════════════════════════
+function shareResult() {
+  const r    = S.result;
+  const tName = TESTS[S.testIdx].name;
+  const text  = `✨ 내 ${tName} 결과: ${r.emoji} ${r.type} — ${r.subtitle}\n나도 테스트 해보기! → ${location.href}`;
+
+  if (navigator.share) {
+    navigator.share({ title:`마이타입 — ${r.type}`, text, url: location.href });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() =>
+      alert('결과가 클립보드에 복사되었어요! 친구들에게 공유해보세요 😊'));
+  } else {
+    prompt('아래 내용을 복사해서 공유하세요!', text);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  🚀  INIT
+// ══════════════════════════════════════════════
+renderHome();
+</script>
+</body>
+</html>
